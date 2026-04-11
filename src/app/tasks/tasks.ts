@@ -1,9 +1,11 @@
 import { Component, input, Input } from '@angular/core';
 import { Task } from './task/task';
+import { NewTask } from './new-task/new-task';
+import { type NewTaskData } from './task/task.model';
 
 @Component({
   selector: 'app-tasks',
-  imports: [Task],
+  imports: [Task, NewTask],
   templateUrl: './tasks.html',
   styleUrl: './tasks.css',
 })
@@ -11,6 +13,7 @@ export class Tasks {
   // user_name = input.required<string>();
   @Input({ required: true }) userId!: string;
   @Input({ required: true }) name!: string;
+  isAddingTask = false;
   tasks = [
     {
       taskId: 't1',
@@ -41,5 +44,25 @@ export class Tasks {
 
   onCompleteTask(id: string) {
     this.tasks = this.tasks.filter((task) => task.taskId !== id);
+  }
+
+  onStartAddTask() {
+    this.isAddingTask = true;
+  }
+
+  onCancelAddTask() {
+    this.isAddingTask = false;
+  }
+
+  onAddTask(taskData: NewTaskData) {
+    const newTask = {
+      taskId: 't' + (this.tasks.length + 1),
+      userId: this.userId,
+      title: taskData.title,
+      summary: taskData.summary,
+      dueDate: taskData.date,
+    };
+    this.tasks.push(newTask);
+    this.isAddingTask = false;
   }
 }
